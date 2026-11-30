@@ -163,7 +163,12 @@ const CertifyForm = (props: CertifyFormProps) => {
               color={isSelected ? option.color : "dark"}
               // 고르지 않은 쪽은 글자만 흐려요(시안 opacity 0.3). TDS 스타일을 이기려고 !를 붙여요.
               className={cn(!isSelected && "[&_span]:opacity-30!")}
-              onClick={() => !isSelected && onChangeResult(option.value)}
+              // 키보드로 바꾸면 바깥 누르기가 없어서, 결과를 바꿀 때 키패드를 직접 닫아요.
+              onClick={() => {
+                if (isSelected) return;
+                setIsKeypadOpen(false);
+                onChangeResult(option.value);
+              }}
             >
               {option.label}
             </Button>

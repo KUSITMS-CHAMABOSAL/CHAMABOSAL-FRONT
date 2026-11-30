@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, FixedBottomCTA, TextArea, Top, useToast } from "@toss/tds-mobile";
 
 import { useUpdateCertification } from "@/features/certification/editCertification";
@@ -22,6 +22,7 @@ import type { CertificationResult } from "@/shared/types";
 import endureBosal from "../assets/illustration_endure_bosal.svg";
 import giveUpBosal from "../assets/illustration_give_up_bosal.svg";
 import AmountField from "./AmountField";
+import AmountKeypad from "./AmountKeypad";
 
 interface CertifyFormBaseProps {
   roomId: number;
@@ -65,6 +66,10 @@ const CertifyForm = (props: CertifyFormProps) => {
   const { mutate: update, isPending: isUpdating } = useUpdateCertification(roomId);
   const { openToast } = useToast();
   const isFailed = result === "FAILED";
+  const [isKeypadOpen, setIsKeypadOpen] = useState(false);
+  /** 키패드와 [인증하기]가 있는 하단 영역이에요. */
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const showsKeypad = isFailed && isKeypadOpen;
 
   // 🔖 수정 시안이 없어 작성 폼을 채운 채로 쓰고, 확인 시트 없이 바로 저장해요. 실패 문구도 임시예요.
   const save = () => {
@@ -158,7 +163,12 @@ const CertifyForm = (props: CertifyFormProps) => {
               color={isSelected ? option.color : "dark"}
               // 고르지 않은 쪽은 글자만 흐려요(시안 opacity 0.3). TDS 스타일을 이기려고 !를 붙여요.
               className={cn(!isSelected && "[&_span]:opacity-30!")}
-              onClick={() => !isSelected && onChangeResult(option.value)}
+              // 키보드로 바꾸면 바깥 누르기가 없어서, 결과를 바꿀 때 키패드를 직접 닫아요.
+              onClick={() => {
+                if (isSelected) return;
+                setIsKeypadOpen(false);
+                onChangeResult(option.value);
+              }}
             >
               {option.label}
             </Button>
@@ -179,11 +189,26 @@ const CertifyForm = (props: CertifyFormProps) => {
           event.currentTarget.scrollIntoView({ block: "center", behavior: "smooth" })
         }
       />
-      {isFailed && <AmountField value={amount} onChange={setAmount} />}
+      {isFailed && (
+        <AmountField
+          value={amount}
+          onChange={setAmount}
+          isKeypadOpen={isKeypadOpen}
+          onKeypadOpenChange={setIsKeypadOpen}
+          bottomRef={bottomRef}
+        />
+      )}
+      {/* 쓴 금액 키패드가 열리면 [인증하기] 아래에 붙여, 버튼이 키패드 위에 떠 있게 해요. */}
       <FixedBottomCTA
+        containerRef={bottomRef}
         disabled={!canSubmit}
         loading={isUpdating}
-        onClick={() => (edit ? save() : setIsConfirmOpen(true))}
+        bottomAccessory={showsKeypad && <AmountKeypad value={amount} onChange={setAmount} />}
+        onClick={() => {
+          setIsKeypadOpen(false);
+          if (edit) save();
+          else setIsConfirmOpen(true);
+        }}
       >
         {edit ? "수정하기" : "인증하기"}
       </FixedBottomCTA>

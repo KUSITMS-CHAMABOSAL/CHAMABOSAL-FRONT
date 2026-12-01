@@ -4,9 +4,10 @@ import { Button, Paragraph } from "@toss/tds-mobile";
 import { BosalHead } from "@/entities/bosal";
 import { useConfirmPotSeen } from "@/features/room/confirmPotSeen";
 import type { PotCelebration as PotCelebrationData, PotContribution } from "@/entities/room";
+import { CloseIcon } from "@/shared/assets/icons";
 import { cn, useLockScroll } from "@/shared/lib";
 
-import { CloseIcon, LotusIcon } from "../assets";
+import { LotusIcon } from "../assets";
 import background from "../assets/background_glow.svg";
 import { RANK_REVEAL_MS, RANK_REVEAL_STEPS } from "../config/motion";
 import RiceFall from "./RiceFall";

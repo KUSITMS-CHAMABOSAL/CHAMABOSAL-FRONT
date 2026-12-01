@@ -6,12 +6,12 @@ import { BosalGreyFigure, GREY_FIGURE, GREY_HAIR_CURLS } from "@/entities/bosal"
 import { ItemCard } from "@/entities/item";
 import { useConfirmNabalLoss } from "@/features/storehouse/confirmNabalLoss";
 import { HAIR_PLANT_PRICE } from "@/features/storehouse/plantHair";
+import { CloseIcon } from "@/shared/assets/icons";
 import { cn } from "@/shared/lib";
 import { useSafeAreaBottom } from "@/shared/lib/appsInToss";
 
 import bosalMintRestored from "../assets/bosal_mint_restored.svg";
 import bottomFade from "../assets/bottom_fade.png";
-import { CloseIcon } from "../assets";
 import slotEmpty from "../assets/slot_empty.png";
 import slotRing from "../assets/slot_ring.png";
 import {

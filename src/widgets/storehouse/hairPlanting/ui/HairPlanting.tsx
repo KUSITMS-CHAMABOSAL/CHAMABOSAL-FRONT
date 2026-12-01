@@ -8,11 +8,11 @@ import {
   type PlantResult,
   useHairPlanting,
 } from "@/features/storehouse/plantHair";
+import { CloseIcon } from "@/shared/assets/icons";
 import { cn } from "@/shared/lib";
 import { useSafeAreaBottom } from "@/shared/lib/appsInToss";
 
 import bottomFade from "../assets/bottom_fade.png";
-import { CloseIcon } from "../assets";
 import hairPlanted from "../assets/hair_planted.png";
 import slotEmpty from "../assets/slot_empty.png";
 import slotSelected from "../assets/slot_selected.png";

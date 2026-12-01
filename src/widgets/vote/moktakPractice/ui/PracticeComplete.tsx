@@ -2,10 +2,10 @@ import type { CSSProperties } from "react";
 
 import { Button, Paragraph, TextButton } from "@toss/tds-mobile";
 
+import { CloseIcon } from "@/shared/assets/icons";
 import { cn } from "@/shared/lib";
 import { useSafeAreaBottom } from "@/shared/lib/appsInToss";
 
-import { CloseIcon } from "../assets";
 import bosalPrayingBody from "../assets/bosal_praying_body.svg";
 import bosalPrayingFace from "../assets/bosal_praying_face.svg";
 import bosalPrayingHands from "../assets/bosal_praying_hands.svg";

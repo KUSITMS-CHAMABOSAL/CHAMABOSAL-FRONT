@@ -1,16 +1,1 @@
-<svg width="15" height="67" viewBox="0 0 15 67" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g filter="url(#filter0_f_1771_74216)">
-<path d="M7.5 7L7.5 60" stroke="url(#paint0_linear_1771_74216)"/>
-</g>
-<defs>
-<filter id="filter0_f_1771_74216" x="0" y="0" width="15" height="67" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
-<feGaussianBlur stdDeviation="3.5" result="effect1_foregroundBlur_1771_74216"/>
-</filter>
-<linearGradient id="paint0_linear_1771_74216" x1="8" y1="7" x2="8" y2="60" gradientUnits="userSpaceOnUse">
-<stop stop-color="white" stop-opacity="0"/>
-<stop offset="1" stop-color="white"/>
-</linearGradient>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="15" height="67" fill="none" viewBox="0 0 15 67"><g filter="url(#rain_long_fade_svg__a)"><path stroke="url(#rain_long_fade_svg__b)" d="M7.5 7v53"/></g><defs><linearGradient id="rain_long_fade_svg__b" x1="8" x2="8" y1="7" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><filter id="rain_long_fade_svg__a" width="15" height="67" x="0" y="0" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_1771_74216" stdDeviation="3.5"/></filter></defs></svg>

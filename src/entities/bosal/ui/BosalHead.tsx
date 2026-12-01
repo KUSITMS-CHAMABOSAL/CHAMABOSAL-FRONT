@@ -17,9 +17,10 @@ interface BosalHeadProps {
 const HEAD_WIDTH = 41;
 const HEAD_HEIGHT = 42;
 
+// SVG 최적화(SVGO)가 색을 소문자로 바꿔서 대소문자를 가리지 않고 찾아요.
 const recolor = (palette: BosalHeadPalette) =>
   (Object.keys(BOSAL_HEAD_TEMPLATE) as (keyof BosalHeadPalette)[]).reduce(
-    (svg, role) => svg.replaceAll(BOSAL_HEAD_TEMPLATE[role], palette[role]),
+    (svg, role) => svg.replace(new RegExp(BOSAL_HEAD_TEMPLATE[role], "gi"), palette[role]),
     headTemplate,
   );
 

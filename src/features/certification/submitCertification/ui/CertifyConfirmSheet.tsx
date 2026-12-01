@@ -2,8 +2,8 @@ import { BottomSheet, Button, Paragraph, useToast } from "@toss/tds-mobile";
 
 import { EDIT_WINDOW_MINUTES } from "@/entities/certification";
 import { isApiError } from "@/shared/api";
+import { BallotBoxColorIcon } from "@/shared/assets/icons";
 
-import { BallotBoxColorIcon } from "../assets";
 import type { CertificationCreateRequest, CertificationCreateResponse } from "../model/types";
 import { useSubmitCertification } from "../model/useSubmitCertification";
 

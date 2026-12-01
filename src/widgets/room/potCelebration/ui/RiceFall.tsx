@@ -1,13 +1,8 @@
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 
-import grain1 from "../assets/grain_1.svg";
-import grain2 from "../assets/grain_2.svg";
-import grain3 from "../assets/grain_3.svg";
-import grain4 from "../assets/grain_4.svg";
-import grain5 from "../assets/grain_5.svg";
-import grain6 from "../assets/grain_6.svg";
-import grain7 from "../assets/grain_7.svg";
+import grain from "../assets/grain.svg";
+import grainBright from "../assets/grain_bright.svg";
 import ricePile from "../assets/rice_pile.svg";
 import {
   PILE_START_SCALE,
@@ -22,7 +17,8 @@ interface RiceFallProps {
   onSettled: () => void;
 }
 
-const GRAINS = [grain1, grain2, grain3, grain4, grain5, grain6, grain7];
+/** 시안 쌀알 7개의 순서예요. 다섯 개는 흐리고(불투명도 0.6) 두 개는 밝아요(0.8). */
+const GRAINS = [grain, grain, grain, grain, grain, grainBright, grainBright];
 const GRAIN_HALF_LENGTH = 15.46;
 /** 쌀알이 떨어지기 시작하는 높이예요(`-top-10`). 화면 위 밖에서 시작해요. */
 const START_TOP_PX = -40;

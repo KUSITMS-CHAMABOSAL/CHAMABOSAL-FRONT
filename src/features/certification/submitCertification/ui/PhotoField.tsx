@@ -1,10 +1,11 @@
 import { type CSSProperties, useState } from "react";
 import { Loader, Paragraph, useToast } from "@toss/tds-mobile";
 
+import { CloseIcon } from "@/shared/assets/icons";
 import { cn } from "@/shared/lib";
 import { isPhotoPermissionError } from "@/shared/lib/appsInToss";
 
-import { CameraIcon, CloseIcon, LoadingIcon } from "../assets";
+import { CameraIcon, LoadingIcon } from "../assets";
 import photoTileMask from "../assets/photo_tile_mask.svg";
 import photoTilePending from "../assets/photo_tile_pending.svg";
 import type { PhotoState } from "../model/types";

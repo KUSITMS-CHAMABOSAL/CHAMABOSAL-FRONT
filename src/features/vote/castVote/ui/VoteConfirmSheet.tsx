@@ -1,9 +1,9 @@
 import { BottomSheet, Button, Paragraph } from "@toss/tds-mobile";
 
 import { isApiError } from "@/shared/api";
+import { BallotBoxColorIcon } from "@/shared/assets/icons";
 import { useTabBarToast } from "@/shared/lib";
 
-import { BallotBoxColorIcon } from "../assets";
 import type { VoteSubmitRequest } from "../model/types";
 import { useCastVote } from "../model/useCastVote";
 

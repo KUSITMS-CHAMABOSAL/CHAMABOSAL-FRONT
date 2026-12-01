@@ -1,9 +1,9 @@
 import { type MouseEvent, type PointerEvent, useEffect, useRef } from "react";
 
+import { glowRing } from "@/shared/assets/illustrations";
 import { useTapSound } from "@/shared/lib";
 import { triggerTapHaptic } from "@/shared/lib/appsInToss";
 
-import glowRing from "../assets/glow_ring.svg";
 import mallet from "../assets/mallet.svg";
 import moktakSound from "../assets/moktak.mp3";
 import moktak from "../assets/moktak.svg";

@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
 
-import moktakSound from "../assets/moktak.mp3";
-
 type AudioContextConstructor = typeof AudioContext;
 
 /** 이보다 작은 소리는 앞쪽 무음으로 봐요(가장 큰 소리 대비). */
@@ -13,7 +11,7 @@ const getAudioContext = (): AudioContextConstructor | undefined =>
   window.AudioContext ??
   (window as unknown as { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext;
 
-/** 소리 파일 앞쪽 무음 길이(초)예요. `moktak.mp3`는 약 0.3초 비어 있어서 그만큼 건너뛰고 틀어요. */
+/** 소리 파일 앞쪽 무음 길이(초)예요. 비어 있는 만큼 건너뛰고 틀어요(`moktak.mp3`는 약 0.3초). */
 const getLeadingSilence = (buffer: AudioBuffer) => {
   const samples = buffer.getChannelData(0);
   let peak = 0;
@@ -23,10 +21,10 @@ const getLeadingSilence = (buffer: AudioBuffer) => {
 };
 
 /**
- * 목탁 소리예요. 칠 때마다 원본 mp3를 그대로 새로 재생해서, 연타하면 앞 소리와 자연스럽게 겹쳐요.
+ * 탭 효과음이에요. 칠 때마다 원본 파일을 그대로 새로 재생해서, 연타하면 앞 소리와 자연스럽게 겹쳐요.
  * 반환하는 함수는 부르는 즉시 소리를 내요.
  */
-export const useMoktakSound = () => {
+export const useTapSound = (src: string) => {
   const context = useRef<AudioContext | null>(null);
   const sound = useRef<{ buffer: AudioBuffer; offset: number } | null>(null);
 
@@ -48,7 +46,7 @@ export const useMoktakSound = () => {
     };
     window.addEventListener("pointerup", unlock);
 
-    fetch(moktakSound)
+    fetch(src)
       .then(response => response.arrayBuffer())
       // 낮은 WebView는 Promise형 decodeAudioData를 몰라서 콜백형으로 불러요.
       .then(
@@ -62,7 +60,7 @@ export const useMoktakSound = () => {
           sound.current = { buffer, offset: getLeadingSilence(buffer) };
       })
       .catch(() => {
-        // 소리를 못 불러와도 목탁은 칠 수 있어요.
+        // 소리를 못 불러와도 칠 수 있어요.
       });
 
     return () => {
@@ -71,7 +69,7 @@ export const useMoktakSound = () => {
       sound.current = null;
       void audio.close();
     };
-  }, []);
+  }, [src]);
 
   return useCallback(() => {
     const audio = context.current;

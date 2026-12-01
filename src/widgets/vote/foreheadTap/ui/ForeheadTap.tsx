@@ -3,12 +3,13 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { FixedBottomCTA, Paragraph, Tooltip, Top } from "@toss/tds-mobile";
 
 import { useForeheadTaps } from "@/features/vote/tapForehead";
-import { cn, useLockScroll } from "@/shared/lib";
+import { cn, useLockScroll, useTapSound } from "@/shared/lib";
 import { triggerTapHaptic } from "@/shared/lib/appsInToss";
 
 import glowBase from "../assets/glow_base.svg";
 import glowGold from "../assets/glow_gold.svg";
 import glowTeal from "../assets/glow_teal.svg";
+import popSound from "../assets/pop.mp3";
 import bosalBody from "../assets/tapped_bosal_body.svg";
 import bosalFace from "../assets/tapped_bosal_face.svg";
 import bosalHair from "../assets/tapped_bosal_hair.svg";
@@ -57,11 +58,12 @@ const glowPressed = (index: number): Keyframe => ({
 
 /**
  * 정신 차려! 톡톡이에요. 투표 결과로 지목된 친구의 이마를 횟수 제한 없이 톡톡 쳐요.
- * 칠 때마다 빛과 보살이 시안-02 모양으로 커졌다 돌아오고, 짧은 햅틱과 툴팁(2초)이 따라와요.
+ * 칠 때마다 빛과 보살이 시안-02 모양으로 커졌다 돌아오고, 효과음과 짧은 햅틱, 툴팁(2초)이 따라와요.
  */
 const ForeheadTap = ({ roundId, nickname, onQuit }: ForeheadTapProps) => {
   useLockScroll();
   const { count, tap } = useForeheadTaps(roundId);
+  const playSound = useTapSound(popSound);
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const tooltipTimer = useRef<number | undefined>(undefined);
   const bosalRef = useRef<HTMLDivElement>(null);
@@ -70,6 +72,8 @@ const ForeheadTap = ({ roundId, nickname, onQuit }: ForeheadTapProps) => {
   useEffect(() => () => window.clearTimeout(tooltipTimer.current), []);
 
   const handleTap = () => {
+    // 소리와 햅틱이 가장 먼저예요. 기다리면 손끝과 소리가 어긋나요.
+    playSound();
     tap();
     // 시안 주석: 클릭 시 짧은 햅틱 필요
     triggerTapHaptic();

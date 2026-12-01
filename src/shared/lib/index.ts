@@ -4,3 +4,4 @@ export { formatWon } from "./formatWon";
 export { limitLength } from "./limitLength";
 export { useTabBarToast } from "./useTabBarToast";
 export { useLockScroll } from "./useLockScroll";
+export { useTapSound } from "./useTapSound";

@@ -1,12 +1,13 @@
 import { type MouseEvent, type PointerEvent, useEffect, useRef } from "react";
 
+import { useTapSound } from "@/shared/lib";
 import { triggerTapHaptic } from "@/shared/lib/appsInToss";
 
 import glowRing from "../assets/glow_ring.svg";
 import mallet from "../assets/mallet.svg";
+import moktakSound from "../assets/moktak.mp3";
 import moktak from "../assets/moktak.svg";
 import { getStrikeMs, POSE, RIPPLE, STRIKE, STRIKE_EASING, STRIKE_HAPTIC } from "../config/motion";
-import { useMoktakSound } from "../model/useMoktakSound";
 
 type Pose = { rest: Keyframe; hit: Keyframe };
 
@@ -79,7 +80,7 @@ const Moktak = ({ disabled = false, onStrike }: MoktakProps) => {
   const rippleRef = useRef<HTMLDivElement>(null);
   const running = useRef<Animation[]>([]);
   const lastStrikeAt = useRef(-Infinity);
-  const playSound = useMoktakSound();
+  const playSound = useTapSound(moktakSound);
 
   useEffect(() => () => running.current.forEach(animation => animation.cancel()), []);
 

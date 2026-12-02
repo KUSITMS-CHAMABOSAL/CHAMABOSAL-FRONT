@@ -25,7 +25,13 @@ const findMyCertification = (state: MockState, certificationId: number) => {
   }
 };
 
-const CERTIFICATION_NOT_FOUND = fail(404, "CERT_001", "인증을 찾을 수 없습니다.");
+const CERTIFICATION_NOT_FOUND = fail(404, "CERT_002", "없거나 삭제된 인증입니다.");
+const ROUND_NOT_FOUND = fail(404, "ROUND_001", "회차를 찾을 수 없습니다.");
+const VOTE_CLOSED = fail(409, "VOTE_001", "투표 중이 아닙니다.");
+
+/** 회차 번호로 그 회차를 진행 중인 방을 찾아요. */
+const findRoomOfRound = (state: MockState, roundId: number) =>
+  Object.values(state.today).find(today => today.round.roundId === roundId)?.room.roomId;
 
 /** 서버 기준 이번 달(yyyy-MM)이에요. */
 const NOW_MONTH = new Date(NOW.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 7);
@@ -116,7 +122,7 @@ export const handlers: Handlers = {
   "POST /api/invites/:token/join": ({ state, params, body }) => {
     const invite = state.invites[params.token];
     const room = invite?.preview.room;
-    if (!invite || !room) return fail(404, "ROOM_006", "참여할 수 없는 방입니다.");
+    if (!invite || !room) return fail(403, "ROOM_006", "들어갈 수 없는 방입니다.");
     const { nickname } = body as { nickname: string };
     addRoom(state, {
       roomId: room.roomId,
@@ -140,6 +146,56 @@ export const handlers: Handlers = {
   },
 
   "GET /api/store": ({ state }) => ok(state.store),
+
+  "GET /api/rooms/:roomId/vote": ({ state, params }) => {
+    const vote = state.vote[Number(params.roomId)];
+    return vote ? ok(vote) : ROOM_NOT_FOUND;
+  },
+
+  // 투표하면 내 투표 탭이 투표 완료로 바뀌어요. 마감 여부는 테스트가 상태로 정해요.
+  "POST /api/rounds/:roundId/votes": ({ state, params }) => {
+    const roomId = findRoomOfRound(state, Number(params.roundId));
+    const vote = roomId === undefined ? undefined : state.vote[roomId];
+    if (roomId === undefined || vote?.status !== "VOTING") return VOTE_CLOSED;
+    state.vote[roomId] = {
+      status: "VOTED",
+      roundId: vote.roundId,
+      roundDate: vote.roundDate,
+      closesAt: vote.closesAt,
+      votedCount: vote.votedCount + 1,
+      voterCount: vote.voterCount,
+    };
+    return ok({ riceEarned: 5, potEarned: 5, isClosed: false }, 201);
+  },
+
+  "GET /api/rounds/:roundId/result": ({ state, params }) => {
+    const result = state.results[Number(params.roundId)];
+    return result ? ok(result) : ROUND_NOT_FOUND;
+  },
+
+  "PUT /api/rooms/:roomId/members/me/seen-result": ({ state, params }) => {
+    const roomId = Number(params.roomId);
+    const vote = state.vote[roomId];
+    if (vote?.status === "RESULT_UNSEEN") state.vote[roomId] = { ...vote, status: "RESULT_SEEN" };
+    const today = state.today[roomId];
+    if (today) today.entry.unseenResultRoundId = null;
+    return ok();
+  },
+
+  "POST /api/rounds/:roundId/taps/start": () => ok(undefined, 201),
+
+  "POST /api/rounds/:roundId/taps": () => ok({ riceEarned: 5, potEarned: 5 }, 201),
+
+  "GET /api/rounds/:roundId/taps/received": ({ state, params }) => {
+    const taps = state.receivedTaps[Number(params.roundId)];
+    return taps ? ok(taps) : ROUND_NOT_FOUND;
+  },
+
+  "POST /api/rounds/:roundId/moktak": ({ state, params }) => {
+    const taps = state.receivedTaps[Number(params.roundId)];
+    if (taps) taps.isMoktakDone = true;
+    return ok({ riceEarned: 10 }, 201);
+  },
 
   // 달을 비우면 서버 기준 이번 달이에요.
   "GET /api/rooms/:roomId/members/me/calendar": ({ state, params, query }) =>
@@ -188,7 +244,7 @@ export const handlers: Handlers = {
   },
 
   "POST /api/certifications/upload-urls": () =>
-    ok({ uploadUrl: `${STORAGE_ORIGIN}/upload/photo-1`, imageKey: "photo-1", expiresIn: 300 }),
+    ok({ uploadUrl: `${STORAGE_ORIGIN}/upload/photo-1`, imageKey: "photo-1", expiresIn: 300 }, 201),
 
   // presigned URL로 사진을 올려요. 저장소는 빈 본문으로 답해요.
   "PUT /upload/:imageKey": () => ({ status: 200, body: undefined }),

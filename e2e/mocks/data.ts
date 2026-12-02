@@ -8,6 +8,12 @@ import type {
   useInvitePreviewQuery,
 } from "@/entities/room";
 import type { MeResponse } from "@/entities/session";
+import type {
+  ReceivedTapsResponse,
+  RoundResultResponse,
+  VoteCandidate,
+  VoteTabStatusResponse,
+} from "@/entities/vote";
 import type { BosalColor } from "@/shared/types";
 
 import { kstAfter } from "./time";
@@ -41,6 +47,12 @@ export interface MockState {
   calendar: Record<number, CalendarDay[]>;
   /** 지금 나가면 사라질 공양미 */
   riceToLose: number;
+  /** 방 번호별 투표 탭 상태 */
+  vote: Record<number, VoteTabStatusResponse>;
+  /** 회차별 투표 결과 */
+  results: Record<number, RoundResultResponse>;
+  /** 회차별 내가 받은 톡톡 */
+  receivedTaps: Record<number, ReceivedTapsResponse>;
   /** 인증을 등록하거나 지울 때 서버가 계산하는 값이에요. 테스트가 정해요. */
   certification: {
     nextId: number;
@@ -222,6 +234,9 @@ export const createState = (): MockState => {
     calendar: {},
     riceToLose: 20,
     certification: { nextId: 77, potAmount: 5, riceAmount: 5 },
+    vote: {},
+    results: {},
+    receivedTaps: {},
   };
   addRoom(state, {
     roomId: ROOM_ID,
@@ -232,5 +247,103 @@ export const createState = (): MockState => {
     myNickname: MY_NICKNAME,
     myColor: "PINK",
   });
+  state.vote[ROOM_ID] = {
+    status: "BEFORE_FIRST_VOTE",
+    uncertifiedCount: 2,
+    firstUncertifiedMember: { memberId: 2, nickname: "들깨", color: "MINT" },
+  };
   return state;
+};
+
+const ROUND_DATE = kstAfter(0).slice(0, 10);
+
+/** 기본 방의 다른 멤버 두 명이에요. 둘 다 참았어요로 인증했어요. */
+export const CANDIDATES: VoteCandidate[] = [
+  {
+    memberId: 2,
+    nickname: "들깨",
+    color: "MINT",
+    equippedItemCodes: [],
+    certification: {
+      result: "ENDURED",
+      memo: "커피를 참았어요",
+      spentAmount: null,
+      imageUrl: null,
+      certifiedAt: kstAfter(-120),
+    },
+  },
+  {
+    memberId: 3,
+    nickname: "호두",
+    color: "YELLOW",
+    equippedItemCodes: [],
+    certification: {
+      result: "FAILED",
+      memo: "야식을 시켰어요",
+      spentAmount: 15000,
+      imageUrl: null,
+      certifiedAt: kstAfter(-90),
+    },
+  },
+];
+
+/** 모두 인증해 투표가 열렸고 나는 아직 투표하지 않은 상태로 만들어요. */
+export const openVoting = (state: MockState, roomId = ROOM_ID) => {
+  state.today[roomId].room.hasVotingRound = true;
+  state.today[roomId].round.status = "VOTING";
+  state.vote[roomId] = {
+    status: "VOTING",
+    roundId: ROUND_ID,
+    roundDate: ROUND_DATE,
+    closesAt: kstAfter(120),
+    votedCount: 0,
+    voterCount: 3,
+    candidates: CANDIDATES,
+  };
+};
+
+/** 투표가 끝나 `picked`가 지목된 결과예요. 나는 지목되지 않았고 톡톡을 보낼 수 있어요. */
+export const resultOf = (overrides: Partial<RoundResultResponse> = {}): RoundResultResponse => ({
+  roundId: ROUND_ID,
+  roundDate: ROUND_DATE,
+  resultType: "PICKED",
+  picked: {
+    memberId: 3,
+    nickname: "호두",
+    color: "YELLOW",
+    equippedItemCodes: [],
+    isLeft: false,
+    certificationResult: "FAILED",
+    spentAmount: 15000,
+  },
+  voteCounts: [],
+  allBosalCount: null,
+  isMePicked: false,
+  defenseUsableUntil: null,
+  defenseTicketCount: null,
+  canUseDefense: false,
+  canTap: true,
+  isTapExpired: false,
+  tappedMemberCount: 0,
+  isDefensePending: false,
+  ...overrides,
+});
+
+/** 결과가 발표된 상태로 만들어요. `seen`이 false면 앱을 열 때 결과부터 보여줘요. */
+export const announceResult = (
+  state: MockState,
+  {
+    seen,
+    result = resultOf(),
+    roomId = ROOM_ID,
+  }: { seen: boolean; result?: RoundResultResponse; roomId?: number },
+) => {
+  state.today[roomId].round.status = "ANNOUNCED";
+  state.results[result.roundId] = result;
+  state.today[roomId].entry.unseenResultRoundId = seen ? null : result.roundId;
+  state.vote[roomId] = {
+    status: seen ? "RESULT_SEEN" : "RESULT_UNSEEN",
+    roundId: result.roundId,
+    roundDate: result.roundDate,
+  };
 };

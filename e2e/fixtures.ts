@@ -63,3 +63,14 @@ export { expect };
  */
 export const toast = (page: Page, message: string) =>
   page.locator("[aria-live]").getByText(message);
+
+/**
+ * 토스 앱의 뒤로 가기 버튼을 눌러요. devtools mock의 `backEvent`로 흉내 내요.
+ * 화면이 뒤로 가기를 직접 처리할 때(목탁 수행) 써요. 그 외에는 `page.goBack()`이에요.
+ */
+export const pressTossBack = (page: Page) =>
+  page.evaluate(() =>
+    (window as unknown as { __ait: { trigger: (event: string) => void } }).__ait.trigger(
+      "backEvent",
+    ),
+  );

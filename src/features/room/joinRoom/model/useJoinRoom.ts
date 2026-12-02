@@ -6,7 +6,10 @@ import { logEvent } from "@/shared/lib/appsInToss";
 
 import { joinRoom } from "../api/joinRoomApi";
 
-/** 초대받은 방에 들어가요. 내 방 목록이 바뀌어서 내 정보를 다시 받아요. */
+/**
+ * 초대받은 방에 들어가요. 내 방 목록이 바뀌어서 내 정보를 다시 받아요.
+ * 다음 화면(보살 받기)은 이 방 말고 다른 방이 있는지만 봐서, 다시 받기를 기다리지 않고 바로 넘어가요.
+ */
 export const useJoinRoom = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -26,7 +29,7 @@ export const useJoinRoom = () => {
             }),
           )
           .catch(() => {});
-      return queryClient.invalidateQueries({ queryKey: sessionQueries.me().queryKey });
+      void queryClient.invalidateQueries({ queryKey: sessionQueries.me().queryKey });
     },
   });
 };

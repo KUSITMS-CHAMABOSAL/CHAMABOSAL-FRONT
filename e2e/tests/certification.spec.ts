@@ -47,7 +47,9 @@ test.describe("인증 작성", () => {
     for (const digit of "12000")
       await page.getByRole("button", { name: digit, exact: true }).click();
     await page.getByRole("button", { name: "인증하기" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "등록하기" }).click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet.getByText("이대로 등록할까요?")).toBeVisible();
+    await sheet.getByRole("button", { name: "등록하기" }).click();
 
     await expect(page.getByText("솔직함도 인증이에요")).toBeVisible();
     expect(server.requests("POST /api/rooms/:roomId/certifications")[0].body).toEqual({

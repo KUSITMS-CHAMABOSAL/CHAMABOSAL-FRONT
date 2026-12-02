@@ -88,6 +88,7 @@ export const handlers: Handlers = {
   "POST /api/rooms": ({ state, body }) => {
     const request = body as CreateRoomBody;
     const roomId = state.nextRoomId++;
+    const isNewUser = !state.hasBeenMember;
     addRoom(state, {
       roomId,
       name: request.name,
@@ -104,7 +105,7 @@ export const handlers: Handlers = {
         memberId: MY_MEMBER_ID,
         nickname: request.nickname,
         color: request.color,
-        isNewUser: state.me.rooms.length === 1,
+        isNewUser,
       } satisfies RoomMembership,
       201,
     );
@@ -128,6 +129,7 @@ export const handlers: Handlers = {
     const room = invite?.preview.room;
     if (!invite || !room) return fail(403, "ROOM_006", "들어갈 수 없는 방입니다.");
     const { nickname } = body as { nickname: string };
+    const isNewUser = !state.hasBeenMember;
     addRoom(state, {
       roomId: room.roomId,
       name: room.name,
@@ -143,7 +145,7 @@ export const handlers: Handlers = {
         memberId: MY_MEMBER_ID,
         nickname,
         color: invite.color,
-        isNewUser: state.me.rooms.length === 1,
+        isNewUser,
       } satisfies RoomMembership,
       201,
     );

@@ -43,6 +43,11 @@ export interface MockState {
   newColor: BosalColor;
   /** 새로 만들거나 들어가는 방이 받을 번호 */
   nextRoomId: number;
+  /**
+   * 방 멤버였던 적이 있는지예요. 나간 방도 포함해서, 방을 모두 나가도 true로 남아요.
+   * 서버는 처음 방에 들어갈 때만 `isNewUser: true`를 줘요.
+   */
+  hasBeenMember: boolean;
   /** 방 번호별 이번 달 내 인증 기록 */
   calendar: Record<number, CalendarDay[]>;
   /** 지금 나가면 사라질 공양미 */
@@ -174,6 +179,7 @@ export const addRoom = (state: MockState, seed: RoomSeed) => {
     hasUnseen: false,
   });
   state.today[seed.roomId] = createToday(seed);
+  state.hasBeenMember = true;
 };
 
 export const createState = (): MockState => {
@@ -231,6 +237,7 @@ export const createState = (): MockState => {
     invites: {},
     newColor: "PURPLE",
     nextRoomId: 2,
+    hasBeenMember: false,
     calendar: {},
     riceToLose: 20,
     certification: { nextId: 77, potAmount: 5, riceAmount: 5 },

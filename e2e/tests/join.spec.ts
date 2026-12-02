@@ -25,10 +25,11 @@ const addInvite = (state: MockState, overrides: Partial<InvitePreview> = {}) => 
   };
 };
 
-/** 참여 중인 방이 없는 사용자예요. */
-const leaveAllRooms = (state: MockState) => {
+/** 방에 들어간 적이 없는 처음 온 사용자예요. */
+const asNewUser = (state: MockState) => {
   state.me.rooms = [];
   state.today = {};
+  state.hasBeenMember = false;
 };
 
 test.describe("초대로 참여", () => {
@@ -39,7 +40,7 @@ test.describe("초대로 참여", () => {
       page,
       server,
     }) => {
-      leaveAllRooms(server.state);
+      asNewUser(server.state);
       addInvite(server.state);
 
       await page.goto(`/invite?code=${INVITE_CODE}`);
@@ -110,7 +111,7 @@ test.describe("방 만들기", () => {
       "온보딩 6장을 끝까지 넘기면 방 만들기로 가고 다시 보여주지 않아요",
       { tag: "@motion" },
       async ({ page, server }) => {
-        leaveAllRooms(server.state);
+        asNewUser(server.state);
 
         await page.goto("/rooms/new");
         await page.getByRole("textbox").fill("새싹");

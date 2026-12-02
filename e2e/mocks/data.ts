@@ -1,3 +1,4 @@
+import type { CalendarDay } from "@/entities/certification";
 import type { StoreResponse } from "@/entities/item";
 import type { RoomGoal, TodayMember, TodayResponse, useInvitePreviewQuery } from "@/entities/room";
 import type { MeResponse } from "@/entities/session";
@@ -28,6 +29,10 @@ export interface MockState {
   newColor: BosalColor;
   /** 새로 만들거나 들어가는 방이 받을 번호 */
   nextRoomId: number;
+  /** 방 번호별 이번 달 내 인증 기록 */
+  calendar: Record<number, CalendarDay[]>;
+  /** 지금 나가면 사라질 공양미 */
+  riceToLose: number;
 }
 
 export const ROOM_ID = 1;
@@ -89,6 +94,12 @@ const createToday = (seed: RoomSeed): TodayResponse => ({
   me: { isLastCertifier: false, receivedPokeCount: 0, isPotDecisionPending: false },
   entry: { unseenResultRoundId: null, hasUnseenPotCelebration: false },
 });
+
+/** 내가 방에서 나간 상태로 만들어요. 내 방 목록과 그 방의 오늘 탭이 함께 사라져요. */
+export const removeRoom = (state: MockState, roomId: number) => {
+  state.me.rooms = state.me.rooms.filter(room => room.roomId !== roomId);
+  delete state.today[roomId];
+};
 
 /** 내가 방에 들어간 상태로 만들어요. 내 방 목록과 그 방의 오늘 탭이 함께 생겨요. */
 export const addRoom = (state: MockState, seed: RoomSeed) => {
@@ -157,6 +168,8 @@ export const createState = (): MockState => {
     invites: {},
     newColor: "PURPLE",
     nextRoomId: 2,
+    calendar: {},
+    riceToLose: 20,
   };
   addRoom(state, {
     roomId: ROOM_ID,

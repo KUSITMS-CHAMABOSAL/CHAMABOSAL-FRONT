@@ -1,11 +1,15 @@
 import type { RoomGoal, RoomMembership } from "@/entities/room";
 import type { BosalColor } from "@/shared/types";
 
-import { addRoom, MY_MEMBER_ID } from "./data";
+import { addRoom, MY_MEMBER_ID, removeRoom } from "./data";
+import { NOW } from "./time";
 import { fail, ok } from "./envelope";
 import type { Handlers } from "./server";
 
 const ROOM_NOT_FOUND = fail(404, "ROOM_005", "방을 찾을 수 없습니다.");
+
+/** 서버 기준 이번 달(yyyy-MM)이에요. */
+const NOW_MONTH = new Date(NOW.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 7);
 
 /** POST /api/rooms 요청 본문이에요. */
 interface CreateRoomBody {
@@ -104,4 +108,50 @@ export const handlers: Handlers = {
   },
 
   "GET /api/store": ({ state }) => ok(state.store),
+
+  // 달을 비우면 서버 기준 이번 달이에요.
+  "GET /api/rooms/:roomId/members/me/calendar": ({ state, params, query }) =>
+    ok({
+      month: query.get("month") ?? NOW_MONTH,
+      calendar: state.calendar[Number(params.roomId)] ?? [],
+    }),
+
+  "GET /api/rooms/:roomId/members/me/leave-preview": ({ state }) =>
+    ok({ riceToLose: state.riceToLose }),
+
+  "PATCH /api/rooms/:roomId/members/me/nickname": ({ state, params, body }) => {
+    const roomId = Number(params.roomId);
+    const { nickname } = body as { nickname: string };
+    const room = state.me.rooms.find(room => room.roomId === roomId);
+    if (!room) return ROOM_NOT_FOUND;
+    room.nickname = nickname;
+    const me = state.today[roomId]?.members.find(member => member.isMe);
+    if (me) me.nickname = nickname;
+    return ok();
+  },
+
+  "DELETE /api/rooms/:roomId/members/me": ({ state, params }) => {
+    removeRoom(state, Number(params.roomId));
+    return ok();
+  },
+
+  "DELETE /api/rooms/:roomId/members/:memberId": ({ state, params }) => {
+    const today = state.today[Number(params.roomId)];
+    if (!today) return ROOM_NOT_FOUND;
+    today.members = today.members.filter(member => member.memberId !== Number(params.memberId));
+    today.room.memberCount = today.members.length;
+    return ok();
+  },
+
+  "POST /api/rooms/:roomId/pot-decision/continue": ({ state, params }) => {
+    const today = state.today[Number(params.roomId)];
+    if (!today) return ROOM_NOT_FOUND;
+    today.me.isPotDecisionPending = false;
+    return ok();
+  },
+
+  "DELETE /api/rooms/:roomId": ({ state, params }) => {
+    removeRoom(state, Number(params.roomId));
+    return ok();
+  },
 };

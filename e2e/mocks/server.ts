@@ -42,7 +42,10 @@ const compile = (key: string) => {
 export class MockServer {
   readonly state: MockState = createState();
   readonly log: RecordedRequest[] = [];
-  private readonly routes = Object.keys(handlers).map(compile);
+  // `/members/me`와 `/members/:memberId`처럼 둘 다 맞으면 변수가 적은 쪽(더 구체적인 경로)을 먼저 맞춰요.
+  private readonly routes = Object.keys(handlers)
+    .map(compile)
+    .sort((a, b) => a.names.length - b.names.length);
 
   /** 핸들러가 없어 501로 돌려준 요청이에요. */
   get unhandled() {

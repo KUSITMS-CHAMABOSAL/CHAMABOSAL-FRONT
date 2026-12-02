@@ -1,4 +1,4 @@
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
 
 import { ROOM_ID, ROUND_ID } from "./mocks/data";
 import { MockServer } from "./mocks/server";
@@ -56,3 +56,10 @@ export const test = base.extend<Fixtures>({
 });
 
 export { expect };
+
+/**
+ * 화면에 뜬 토스트예요. 스크린 리더가 읽는 영역(`aria-live`) 안에서 찾아요.
+ * TDS가 크기를 재려고 화면 밖에 잠깐 숨겨 두는 같은 글자의 복사본은 빼요.
+ */
+export const toast = (page: Page, message: string) =>
+  page.locator("[aria-live]").getByText(message);

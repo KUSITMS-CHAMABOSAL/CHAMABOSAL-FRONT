@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { API_ORIGIN } from "./e2e/mocks/origin.ts";
+
 const PORT = 5299;
 const CI = !!process.env.CI;
 
@@ -49,7 +51,7 @@ export default defineConfig({
       // 테스트 키를 비워 실제 로그인 경로(devtools mock 인증 코드 → /api/auth/login)를 타요.
       VITE_TEST_TOKEN_KEY: "",
       // 없는 주소라 목에서 빠진 요청이 실서버로 나가지 않아요.
-      VITE_API_BASE_URL: "https://api.chamabosal.test",
+      VITE_API_BASE_URL: API_ORIGIN,
     },
   },
 });

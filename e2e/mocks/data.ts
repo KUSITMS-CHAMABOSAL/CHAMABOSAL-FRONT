@@ -1,8 +1,16 @@
 import type { CalendarDay } from "@/entities/certification";
 import type { StoreResponse } from "@/entities/item";
-import type { RoomGoal, TodayMember, TodayResponse, useInvitePreviewQuery } from "@/entities/room";
+import type {
+  RoomGoal,
+  TodayCertification,
+  TodayMember,
+  TodayResponse,
+  useInvitePreviewQuery,
+} from "@/entities/room";
 import type { MeResponse } from "@/entities/session";
 import type { BosalColor } from "@/shared/types";
+
+import { kstAfter } from "./time";
 
 /** GET /api/invites/{token} 응답이에요. 방 배럴이 이 타입을 내보내지 않아 조회 훅에서 꺼내요. */
 export type InvitePreview = NonNullable<ReturnType<typeof useInvitePreviewQuery>["data"]>;
@@ -33,6 +41,14 @@ export interface MockState {
   calendar: Record<number, CalendarDay[]>;
   /** 지금 나가면 사라질 공양미 */
   riceToLose: number;
+  /** 인증을 등록하거나 지울 때 서버가 계산하는 값이에요. 테스트가 정해요. */
+  certification: {
+    nextId: number;
+    /** 등록하면 한 솥에 들어가는 석, 지우면 돌려놓는 석 */
+    potAmount: number;
+    /** 등록하면 받는 개인 공양미, 지우면 돌려놓는 공양미 */
+    riceAmount: number;
+  };
 }
 
 export const ROOM_ID = 1;
@@ -94,6 +110,41 @@ const createToday = (seed: RoomSeed): TodayResponse => ({
   me: { isLastCertifier: false, receivedPokeCount: 0, isPotDecisionPending: false },
   entry: { unseenResultRoundId: null, hasUnseenPotCelebration: false },
 });
+
+/** 1×1 투명 PNG예요. 인증 사진 주소로 써서 사진을 받으러 네트워크에 나가지 않아요. */
+export const IMAGE_URL =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+
+/** 방금 등록해 아직 고칠 수 있는 참았어요 인증이에요. */
+export const certificationOf = (
+  overrides: Partial<TodayCertification> = {},
+): TodayCertification => ({
+  certificationId: 77,
+  result: "ENDURED",
+  memo: "치킨을 참았어요",
+  spentAmount: null,
+  imageUrl: null,
+  certifiedAt: kstAfter(-1),
+  goodCount: 0,
+  badCount: 0,
+  myReaction: null,
+  editableUntil: kstAfter(9),
+  lockReason: null,
+  ...overrides,
+});
+
+/** 오늘 이 방에서 내가 인증한 상태로 만들어요. 인증 수와 한 솥 석도 함께 늘어요. */
+export const certifyMe = (
+  state: MockState,
+  roomId: number,
+  certification: TodayCertification = certificationOf(),
+) => {
+  const today = state.today[roomId];
+  const me = today.members.find(member => member.isMe)!;
+  me.certification = certification;
+  today.round.certifiedCount += 1;
+  today.pot.amount += state.certification.potAmount;
+};
 
 /** 내가 방에서 나간 상태로 만들어요. 내 방 목록과 그 방의 오늘 탭이 함께 사라져요. */
 export const removeRoom = (state: MockState, roomId: number) => {
@@ -170,6 +221,7 @@ export const createState = (): MockState => {
     nextRoomId: 2,
     calendar: {},
     riceToLose: 20,
+    certification: { nextId: 77, potAmount: 5, riceAmount: 5 },
   };
   addRoom(state, {
     roomId: ROOM_ID,

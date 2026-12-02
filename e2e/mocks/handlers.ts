@@ -1,15 +1,47 @@
 import type { RoomGoal, RoomMembership } from "@/entities/room";
-import type { BosalColor } from "@/shared/types";
+import type { BosalColor, CertificationResult } from "@/shared/types";
 
-import { addRoom, MY_MEMBER_ID, removeRoom } from "./data";
-import { NOW } from "./time";
+import {
+  addRoom,
+  certificationOf,
+  certifyMe,
+  IMAGE_URL,
+  type MockState,
+  MY_MEMBER_ID,
+  removeRoom,
+} from "./data";
+import { STORAGE_ORIGIN } from "./origin";
+import { kstAfter, NOW } from "./time";
 import { fail, ok } from "./envelope";
 import type { Handlers } from "./server";
 
 const ROOM_NOT_FOUND = fail(404, "ROOM_005", "방을 찾을 수 없습니다.");
 
+/** 인증 번호로 오늘 탭의 내 인증을 찾아요. */
+const findMyCertification = (state: MockState, certificationId: number) => {
+  for (const today of Object.values(state.today)) {
+    const me = today.members.find(member => member.isMe);
+    if (me?.certification?.certificationId === certificationId) return { today, me };
+  }
+};
+
+const CERTIFICATION_NOT_FOUND = fail(404, "CERT_001", "인증을 찾을 수 없습니다.");
+
 /** 서버 기준 이번 달(yyyy-MM)이에요. */
 const NOW_MONTH = new Date(NOW.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 7);
+
+/** POST /api/rooms/{roomId}/certifications 요청 본문이에요. */
+interface CertificationCreateBody {
+  result: CertificationResult;
+  memo: string;
+  spentAmount?: number;
+  imageKey?: string;
+}
+
+/** PATCH /api/certifications/{id} 요청 본문이에요. */
+interface CertificationUpdateBody extends CertificationCreateBody {
+  isImageKept: boolean;
+}
 
 /** POST /api/rooms 요청 본문이에요. */
 interface CreateRoomBody {
@@ -153,5 +185,72 @@ export const handlers: Handlers = {
   "DELETE /api/rooms/:roomId": ({ state, params }) => {
     removeRoom(state, Number(params.roomId));
     return ok();
+  },
+
+  "POST /api/certifications/upload-urls": () =>
+    ok({ uploadUrl: `${STORAGE_ORIGIN}/upload/photo-1`, imageKey: "photo-1", expiresIn: 300 }),
+
+  // presigned URL로 사진을 올려요. 저장소는 빈 본문으로 답해요.
+  "PUT /upload/:imageKey": () => ({ status: 200, body: undefined }),
+
+  "POST /api/rooms/:roomId/certifications": ({ state, params, body }) => {
+    const roomId = Number(params.roomId);
+    if (!state.today[roomId]) return ROOM_NOT_FOUND;
+    const request = body as CertificationCreateBody;
+    const certificationId = state.certification.nextId++;
+    const certification = certificationOf({
+      certificationId,
+      result: request.result,
+      memo: request.memo,
+      spentAmount: request.spentAmount ?? null,
+      imageUrl: request.imageKey ? IMAGE_URL : null,
+      certifiedAt: kstAfter(0),
+      editableUntil: kstAfter(10),
+    });
+    certifyMe(state, roomId, certification);
+    return ok(
+      {
+        certificationId,
+        roundDate: certification.certifiedAt.slice(0, 10),
+        certifiedAt: certification.certifiedAt,
+        editableUntil: certification.editableUntil,
+        riceEarned: state.certification.riceAmount,
+        potEarned: state.certification.potAmount,
+        isVoteStarted: false,
+      },
+      201,
+    );
+  },
+
+  "PATCH /api/certifications/:certificationId": ({ state, params, body }) => {
+    const found = findMyCertification(state, Number(params.certificationId));
+    if (!found?.me.certification) return CERTIFICATION_NOT_FOUND;
+    const request = body as CertificationUpdateBody;
+    const certification = found.me.certification;
+    certification.result = request.result;
+    certification.memo = request.memo;
+    certification.spentAmount = request.spentAmount ?? null;
+    if (request.imageKey) certification.imageUrl = IMAGE_URL;
+    else if (!request.isImageKept) certification.imageUrl = null;
+    return ok({
+      certificationId: certification.certificationId,
+      result: certification.result,
+      memo: certification.memo,
+      spentAmount: certification.spentAmount,
+      imageUrl: certification.imageUrl,
+      editableUntil: certification.editableUntil,
+    });
+  },
+
+  "DELETE /api/certifications/:certificationId": ({ state, params }) => {
+    const found = findMyCertification(state, Number(params.certificationId));
+    if (!found) return CERTIFICATION_NOT_FOUND;
+    found.me.certification = null;
+    found.today.round.certifiedCount -= 1;
+    found.today.pot.amount -= state.certification.potAmount;
+    return ok({
+      riceRecalled: state.certification.riceAmount,
+      potRecalled: state.certification.potAmount,
+    });
   },
 };

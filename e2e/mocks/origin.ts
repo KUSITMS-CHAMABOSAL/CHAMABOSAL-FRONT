@@ -3,3 +3,6 @@
  * `playwright.config.ts`가 개발 서버의 `VITE_API_BASE_URL`로 넣고, 목이 이 주소로 가는 요청을 가로채요.
  */
 export const API_ORIGIN = "https://api.chamabosal.test";
+
+/** 사진을 올리는 저장소 주소예요. 서버가 주는 업로드 URL(presigned URL)은 API 서버가 아닌 이 주소로 가요. */
+export const STORAGE_ORIGIN = "https://storage.chamabosal.test";

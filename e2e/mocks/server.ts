@@ -3,7 +3,7 @@ import type { BrowserContext } from "@playwright/test";
 import { createState, type MockState } from "./data";
 import { fail, type MockResponse } from "./envelope";
 import { handlers } from "./handlers";
-import { API_ORIGIN } from "./origin";
+import { API_ORIGIN, STORAGE_ORIGIN } from "./origin";
 
 export interface HandlerContext {
   state: MockState;
@@ -57,34 +57,48 @@ export class MockServer {
     return this.log.filter(request => request.route === route);
   }
 
+  /** API 서버와 사진 저장소로 가는 요청을 가로채요. */
   async attach(context: BrowserContext) {
-    await context.route(`${API_ORIGIN}/**`, async route => {
-      const request = route.request();
-      const url = new URL(request.url());
-      const method = request.method();
-      const body: unknown = request.postDataJSON();
-      const matched = this.routes
-        .filter(r => r.method === method)
-        .map(r => ({ r, match: r.regex.exec(url.pathname) }))
-        .find(({ match }) => match !== null);
-
-      this.log.push({ route: matched?.r.key ?? null, method, path: url.pathname, body });
-      const response = matched
-        ? handlers[matched.r.key]({
-            state: this.state,
-            params: Object.fromEntries(
-              matched.r.names.map((name, i) => [name, matched.match![i + 1]]),
-            ),
-            query: url.searchParams,
-            body,
-          })
-        : fail(501, "E2E_UNHANDLED", `목에 없는 요청이에요: ${method} ${url.pathname}`);
-
-      await route.fulfill({
-        status: response.status,
-        json: response.body,
-        headers: { "Access-Control-Allow-Origin": "*" },
-      });
-    });
+    for (const origin of [API_ORIGIN, STORAGE_ORIGIN])
+      await context.route(`${origin}/**`, this.handle);
   }
+
+  private handle: Parameters<BrowserContext["route"]>[1] = async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const method = request.method();
+    const body = parseBody(request.postData());
+    const matched = this.routes
+      .filter(r => r.method === method)
+      .map(r => ({ r, match: r.regex.exec(url.pathname) }))
+      .find(({ match }) => match !== null);
+
+    this.log.push({ route: matched?.r.key ?? null, method, path: url.pathname, body });
+    const response = matched
+      ? handlers[matched.r.key]({
+          state: this.state,
+          params: Object.fromEntries(
+            matched.r.names.map((name, i) => [name, matched.match![i + 1]]),
+          ),
+          query: url.searchParams,
+          body,
+        })
+      : fail(501, "E2E_UNHANDLED", `목에 없는 요청이에요: ${method} ${url.pathname}`);
+
+    await route.fulfill({
+      status: response.status,
+      headers: { "Access-Control-Allow-Origin": "*" },
+      ...(response.body === undefined ? { body: "" } : { json: response.body }),
+    });
+  };
 }
+
+/** 요청 본문이에요. 사진처럼 JSON이 아니면 `null`로 남겨요. */
+const parseBody = (data: string | null): unknown => {
+  if (data === null) return null;
+  try {
+    return JSON.parse(data);
+  } catch {
+    return null;
+  }
+};

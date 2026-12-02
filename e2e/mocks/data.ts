@@ -25,6 +25,8 @@ export type InvitePreview = NonNullable<ReturnType<typeof useInvitePreviewQuery>
 export interface MockInvite {
   preview: InvitePreview;
   color: BosalColor;
+  /** 이미 방에 있는 멤버예요. 참여하면 이 멤버들과 함께 방에 들어가요. */
+  members: TodayMember[];
 }
 
 /**

@@ -1,13 +1,15 @@
 import { expect, test, toast } from "../fixtures";
-import { type InvitePreview, type MockState, ROOM_ID } from "../mocks/data";
+import { type InvitePreview, member, type MockState, ROOM_ID } from "../mocks/data";
 
 const INVITE_CODE = "abc123";
 const INVITED_ROOM_ID = 7;
 
-/** 간식 참기 방에 들어올 수 있는 초대 링크를 만들어요. */
+/** 들깨와 호두가 있는 간식 참기 방에 들어올 수 있는 초대 링크를 만들어요. */
 const addInvite = (state: MockState, overrides: Partial<InvitePreview> = {}) => {
+  const members = [member(2, "들깨", { color: "YELLOW" }), member(3, "호두", { color: "PURPLE" })];
   state.invites[INVITE_CODE] = {
     color: "MINT",
+    members,
     preview: {
       status: "JOINABLE",
       room: {
@@ -16,7 +18,7 @@ const addInvite = (state: MockState, overrides: Partial<InvitePreview> = {}) => 
         goal: "SNACK",
         goalTitle: "간식 참기 방",
         goalDescription: "간식을 참아요",
-        memberCount: 2,
+        memberCount: members.length,
       },
       inviterNickname: "들깨",
       previousNickname: null,

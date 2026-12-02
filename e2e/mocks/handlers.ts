@@ -135,7 +135,7 @@ export const handlers: Handlers = {
       name: room.name,
       goal: room.goal,
       isOwner: false,
-      others: [],
+      others: invite.members,
       myNickname: nickname,
       myColor: invite.color,
     });

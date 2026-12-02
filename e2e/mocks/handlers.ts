@@ -27,6 +27,10 @@ const findMyCertification = (state: MockState, certificationId: number) => {
 
 const CERTIFICATION_NOT_FOUND = fail(404, "CERT_002", "없거나 삭제된 인증입니다.");
 const ROUND_NOT_FOUND = fail(404, "ROUND_001", "회차를 찾을 수 없습니다.");
+const NOT_ENOUGH_RICE = fail(409, "STORE_001", "공양미가 부족합니다.");
+
+/** 나발 한 가닥을 다시 심는 값이에요(API 문서: 개당 15석). */
+const NABAL_PRICE = 15;
 const VOTE_CLOSED = fail(409, "VOTE_001", "투표 중이 아닙니다.");
 
 /** 회차 번호로 그 회차를 진행 중인 방을 찾아요. */
@@ -146,6 +150,46 @@ export const handlers: Handlers = {
   },
 
   "GET /api/store": ({ state }) => ok(state.store),
+
+  // 사는 순간 입혀요. 같은 슬롯에 입고 있던 아이템은 벗고 보유로 남아요.
+  "POST /api/items/:itemId/purchases": ({ state, params }) => {
+    const item = state.store.items.find(item => item.itemId === Number(params.itemId));
+    if (!item) return fail(404, "STORE_002", "없는 아이템입니다.");
+    if (item.isOwned) return fail(409, "STORE_003", "이미 보유한 아이템입니다.");
+    if (state.store.riceBalance < item.price) return NOT_ENOUGH_RICE;
+    state.store.riceBalance -= item.price;
+    for (const other of state.store.items) if (other.slot === item.slot) other.isEquipped = false;
+    item.isOwned = true;
+    item.isEquipped = true;
+    state.me.equippedItemCodes = state.store.items.filter(i => i.isEquipped).map(i => i.code);
+    return ok(
+      {
+        riceBalance: state.store.riceBalance,
+        equippedItemIds: state.store.items.filter(i => i.isEquipped).map(i => i.itemId),
+      },
+      201,
+    );
+  },
+
+  // 착용 목록을 통째로 바꿔요. 목록에 없는 아이템은 벗어요.
+  "PUT /api/users/me/equipped-items": ({ state, body }) => {
+    const { itemIds } = body as { itemIds: number[] };
+    for (const item of state.store.items) item.isEquipped = itemIds.includes(item.itemId);
+    state.me.equippedItemCodes = state.store.items.filter(i => i.isEquipped).map(i => i.code);
+    return ok();
+  },
+
+  "POST /api/users/me/nabal-replants": ({ state, body }) => {
+    const { nabalNumbers } = body as { nabalNumbers: number[] };
+    const { nabal } = state.me;
+    if (nabalNumbers.some(number => !nabal.fallenNumbers.includes(number)))
+      return fail(409, "NABAL_001", "빠지지 않은 나발입니다.");
+    const price = NABAL_PRICE * nabalNumbers.length;
+    if (state.store.riceBalance < price) return NOT_ENOUGH_RICE;
+    state.store.riceBalance -= price;
+    nabal.fallenNumbers = nabal.fallenNumbers.filter(number => !nabalNumbers.includes(number));
+    return ok({ riceBalance: state.store.riceBalance, fallenNumbers: nabal.fallenNumbers }, 201);
+  },
 
   "GET /api/rooms/:roomId/vote": ({ state, params }) => {
     const vote = state.vote[Number(params.roomId)];

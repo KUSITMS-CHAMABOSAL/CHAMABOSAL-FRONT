@@ -350,6 +350,7 @@ export const handlers: Handlers = {
     found.me.certification = null;
     found.today.round.certifiedCount -= 1;
     found.today.pot.amount -= state.certification.potAmount;
+    state.store.riceBalance -= state.certification.riceAmount;
     return ok({
       riceRecalled: state.certification.riceAmount,
       potRecalled: state.certification.potAmount,

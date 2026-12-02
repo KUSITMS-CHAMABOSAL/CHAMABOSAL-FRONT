@@ -152,7 +152,7 @@ export const certificationOf = (
   ...overrides,
 });
 
-/** 오늘 이 방에서 내가 인증한 상태로 만들어요. 인증 수와 한 솥 석도 함께 늘어요. */
+/** 오늘 이 방에서 내가 인증한 상태로 만들어요. 인증 수, 한 솥 석, 내 공양미도 함께 늘어요. */
 export const certifyMe = (
   state: MockState,
   roomId: number,
@@ -163,6 +163,7 @@ export const certifyMe = (
   me.certification = certification;
   today.round.certifiedCount += 1;
   today.pot.amount += state.certification.potAmount;
+  state.store.riceBalance += state.certification.riceAmount;
 };
 
 /** 내가 방에서 나간 상태로 만들어요. 내 방 목록과 그 방의 오늘 탭이 함께 사라져요. */

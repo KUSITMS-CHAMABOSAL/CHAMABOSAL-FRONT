@@ -276,7 +276,7 @@ const Closet = ({ onPlantHair, onHairGuide, store, myRoom }: ClosetProps) => {
 
         {/* 탭마다 카드를 새로 마운트하면 저사양 기기에서 프레임이 튀어서, 모두 마운트해 두고 숨김만 바꿔요. */}
         <div ref={gridRef} className="grid grid-cols-2 gap-3.5 px-5">
-          {/* 맨 앞 카드라 늘 화면 안이에요. content-visibility의 paint 가둠이 그림자를 잘라 모서리가 각져서 걸지 않아요. */}
+          {/* 맨 위 카드(나발 심기, 방어권)는 늘 화면 안이에요. content-visibility의 paint 가둠이 그림자를 잘라 모서리가 각져서 걸지 않아요. */}
           <div className={cn(tab !== "all" && "hidden")}>
             <HairPlantCard onPlant={onPlantHair} onGuide={onHairGuide} />
           </div>
@@ -284,7 +284,10 @@ const Closet = ({ onPlantHair, onHairGuide, store, myRoom }: ClosetProps) => {
             // 탭 숨김은 감싸는 div만 바꿔서, 탭을 바꿔도 카드는 다시 그리지 않아요.
             <div
               key={item.id}
-              className={cn(CARD_CLASS, tab !== "all" && tabOf(item) !== tab && "hidden")}
+              className={cn(
+                item.kind !== "shield" && CARD_CLASS,
+                tab !== "all" && tabOf(item) !== tab && "hidden",
+              )}
             >
               <ClosetCard
                 item={item}

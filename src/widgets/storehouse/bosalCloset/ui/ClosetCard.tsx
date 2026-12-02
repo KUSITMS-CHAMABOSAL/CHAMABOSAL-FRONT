@@ -5,6 +5,7 @@ import { Button } from "@toss/tds-mobile";
 import type { BosalColor } from "@/entities/bosal";
 import { ItemCard, ShieldImage } from "@/entities/item";
 import { EquipItemButton } from "@/features/storehouse/equipItem";
+import { cn } from "@/shared/lib";
 
 import type { ClosetItem } from "../config/closetItems";
 import ItemThumbnail from "./ItemThumbnail";
@@ -30,6 +31,8 @@ const getStatus = (item: ClosetItem) => {
  */
 const ClosetCard = ({ item, color, worn, buying, onBuy, onToggle }: ClosetCardProps) => (
   <ItemCard
+    // 방어권은 나발 심기 카드와 나란히 맨 위에 있어 같은 그림자로 띄워요.
+    className={cn(item.kind === "shield" && "shadow-[0_2px_30px_var(--adaptiveGreyOpacity200)]")}
     name={item.name}
     price={item.price}
     status={getStatus(item)}

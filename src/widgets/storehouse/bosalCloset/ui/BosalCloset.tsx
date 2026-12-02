@@ -257,20 +257,18 @@ const Closet = ({ onPlantHair, onHairGuide, store, myRoom }: ClosetProps) => {
       <section className="flex flex-col gap-3 py-3">
         {/* TDS SegmentedControl이 좌우 24px 여백을 갖고 있어서 감싸는 쪽에는 여백을 두지 않아요. */}
         <div>
-          {/* 같은 폭으로 나누면 좁은 화면에서 "악세사리"가 들어가지 않아요. 넘치면 글자 폭에 맞춰요. */}
+          {/*
+            fluid와 글자 폭을 줄이는 음수 여백을 쓰면 실기기에서 탭을 오갈 때 글자가 밀려 잘렸어요(#120). 같은 폭(fixed)으로 둬요.
+            360px에서 칸 안쪽(48px)보다 "악세사리"(52px)가 조금 넓어 줄바꿈만 막아요. 칸(77px) 안이라 잘리지 않아요.
+          */}
           <SegmentedControl
             size="small"
-            alignment="fluid"
             value={tab}
             onChange={value => changeTab(value as ClosetTab)}
           >
             {CLOSET_TABS.map(({ value, label }) => (
               <SegmentedControl.Item key={value} value={value}>
-                {/*
-                  TDS는 넘치지 않으면 칸을 같은 폭(360px에서 78px)으로 나눠서, 안쪽 여백(14px)을 빼면 "악세사리"(52px)가 들어가지 않아요.
-                  줄바꿈을 막고 좌우를 8px씩 여백 안으로 당겨 가운데에 맞춰요.
-                */}
-                <span className="-mx-2 whitespace-nowrap">{label}</span>
+                <span className="whitespace-nowrap">{label}</span>
               </SegmentedControl.Item>
             ))}
           </SegmentedControl>

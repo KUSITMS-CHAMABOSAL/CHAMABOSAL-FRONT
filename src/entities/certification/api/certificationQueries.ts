@@ -14,7 +14,8 @@ export const certificationQueries = {
     queryOptions({
       queryKey: [...certificationQueries.calendars(roomId), month ?? "current"],
       queryFn: () => getMyCalendar(roomId, month),
-      staleTime: month ? CALENDAR_STALE_TIME : undefined,
+      // 이번 달은 기본 신선도를 써요. `staleTime: undefined`를 넘기면 기본값을 덮어 0이 되니 키를 빼요.
+      ...(month && { staleTime: CALENDAR_STALE_TIME }),
       // 달을 넘기는 동안 이전 달을 그대로 보여줘서 화면이 비지 않아요.
       placeholderData: keepPreviousData,
     }),

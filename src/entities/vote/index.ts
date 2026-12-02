@@ -1,3 +1,4 @@
+export { prefetchVoteTab } from "./api/prefetchVoteTab";
 export { useReceivedTapsQuery } from "./api/useReceivedTapsQuery";
 export { useRoundResultQuery } from "./api/useRoundResultQuery";
 export { useVoteTabQuery } from "./api/useVoteTabQuery";

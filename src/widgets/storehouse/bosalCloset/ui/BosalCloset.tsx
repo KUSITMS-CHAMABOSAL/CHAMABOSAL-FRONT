@@ -257,20 +257,18 @@ const Closet = ({ onPlantHair, onHairGuide, store, myRoom }: ClosetProps) => {
       <section className="flex flex-col gap-3 py-3">
         {/* TDS SegmentedControl이 좌우 24px 여백을 갖고 있어서 감싸는 쪽에는 여백을 두지 않아요. */}
         <div>
-          {/* 같은 폭으로 나누면 좁은 화면에서 "악세사리"가 들어가지 않아요. 넘치면 글자 폭에 맞춰요. */}
+          {/*
+            fluid와 글자 폭을 줄이는 음수 여백을 쓰면 실기기에서 탭을 오갈 때 글자가 밀려 잘렸어요(#120). 같은 폭(fixed)으로 둬요.
+            360px에서 칸 안쪽(48px)보다 "악세사리"(52px)가 조금 넓어 줄바꿈만 막아요. 칸(77px) 안이라 잘리지 않아요.
+          */}
           <SegmentedControl
             size="small"
-            alignment="fluid"
             value={tab}
             onChange={value => changeTab(value as ClosetTab)}
           >
             {CLOSET_TABS.map(({ value, label }) => (
               <SegmentedControl.Item key={value} value={value}>
-                {/*
-                  TDS는 넘치지 않으면 칸을 같은 폭(360px에서 78px)으로 나눠서, 안쪽 여백(14px)을 빼면 "악세사리"(52px)가 들어가지 않아요.
-                  줄바꿈을 막고 좌우를 8px씩 여백 안으로 당겨 가운데에 맞춰요.
-                */}
-                <span className="-mx-2 whitespace-nowrap">{label}</span>
+                <span className="whitespace-nowrap">{label}</span>
               </SegmentedControl.Item>
             ))}
           </SegmentedControl>
@@ -278,14 +276,18 @@ const Closet = ({ onPlantHair, onHairGuide, store, myRoom }: ClosetProps) => {
 
         {/* 탭마다 카드를 새로 마운트하면 저사양 기기에서 프레임이 튀어서, 모두 마운트해 두고 숨김만 바꿔요. */}
         <div ref={gridRef} className="grid grid-cols-2 gap-3.5 px-5">
-          <div className={cn(CARD_CLASS, tab !== "all" && "hidden")}>
+          {/* 맨 위 카드(나발 심기, 방어권)는 늘 화면 안이에요. content-visibility의 paint 가둠이 그림자를 잘라 모서리가 각져서 걸지 않아요. */}
+          <div className={cn(tab !== "all" && "hidden")}>
             <HairPlantCard onPlant={onPlantHair} onGuide={onHairGuide} />
           </div>
           {closetItems.map(item => (
             // 탭 숨김은 감싸는 div만 바꿔서, 탭을 바꿔도 카드는 다시 그리지 않아요.
             <div
               key={item.id}
-              className={cn(CARD_CLASS, tab !== "all" && tabOf(item) !== tab && "hidden")}
+              className={cn(
+                item.kind !== "shield" && CARD_CLASS,
+                tab !== "all" && tabOf(item) !== tab && "hidden",
+              )}
             >
               <ClosetCard
                 item={item}

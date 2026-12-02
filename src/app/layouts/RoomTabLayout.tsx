@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+import { useQueryClient } from "@tanstack/react-query";
 import { Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router";
 
-import { useTodayQuery } from "@/entities/room";
+import { roomQueries, useTodayQuery } from "@/entities/room";
+import { prefetchVoteTab } from "@/entities/vote";
 import { NotFoundPage } from "@/pages/notFound";
 import { paths } from "@/shared/config";
 
@@ -37,6 +40,23 @@ const RoomTabLayout = () => {
   const isRoomHome = roomId !== undefined && pathname === paths.room.home(roomId);
   // 홈과 같은 쿼리라 따로 요청하지 않아요. 홈 화면에서만 받아요.
   const today = useTodayQuery(isRoomHome ? roomId : undefined);
+  const queryClient = useQueryClient();
+  const entry = isRoomHome ? today.data?.entry : undefined;
+  const hasUnseenResult = !!entry?.unseenResultRoundId;
+  // 안 본 결과가 먼저면 축하로 가지 않아요(아래 이동 순서).
+  const unseenPotSeq =
+    entry?.hasUnseenPotCelebration && !hasUnseenResult
+      ? today.data?.room.potCompletedCount
+      : undefined;
+
+  // 아래에서 먼저 띄울 화면으로 보낼 때, 그 화면 코드를 받는 동안 데이터도 함께 받아요.
+  useEffect(() => {
+    if (roomId !== undefined && hasUnseenResult) void prefetchVoteTab(queryClient, roomId);
+  }, [queryClient, roomId, hasUnseenResult]);
+  useEffect(() => {
+    if (roomId !== undefined && unseenPotSeq !== undefined)
+      queryClient.query(roomQueries.pot(roomId, unseenPotSeq)).catch(() => {});
+  }, [queryClient, roomId, unseenPotSeq]);
 
   // 곳간 주소에는 방이 없어요. 곳간에서 방 탭으로 돌아갈 때 쓰려고 마지막으로 본 방을 기억해요.
   // 내 보살에서 고른 방도 같은 `roomId`라 홈과 투표로 이어져요.

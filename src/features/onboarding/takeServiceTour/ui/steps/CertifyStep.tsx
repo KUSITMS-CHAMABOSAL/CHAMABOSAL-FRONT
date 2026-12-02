@@ -1,7 +1,7 @@
-import certifyCard from "../../assets/mockup_certify_card.png";
-import certifyFrame from "../../assets/mockup_certify_frame.png";
-import certifyScreen from "../../assets/mockup_certify_screen.png";
-import statusBar from "../../assets/mockup_status_bar.png";
+import certifyCard from "../../assets/mockup_certify_card.webp";
+import certifyFrame from "../../assets/mockup_certify_frame.webp";
+import certifyScreen from "../../assets/mockup_certify_screen.webp";
+import statusBar from "../../assets/mockup_status_bar.webp";
 import TourTitle from "../TourTitle";
 
 /**

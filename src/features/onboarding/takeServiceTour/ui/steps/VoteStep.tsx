@@ -1,7 +1,7 @@
-import phoneFrame from "../../assets/mockup_phone_frame.png";
-import statusBar from "../../assets/mockup_status_bar.png";
-import voteLeftScreen from "../../assets/mockup_vote_left_screen.png";
-import voteRightScreen from "../../assets/mockup_vote_right_screen.png";
+import phoneFrame from "../../assets/mockup_phone_frame.webp";
+import statusBar from "../../assets/mockup_status_bar.webp";
+import voteLeftScreen from "../../assets/mockup_vote_left_screen.webp";
+import voteRightScreen from "../../assets/mockup_vote_right_screen.webp";
 import TourTitle from "../TourTitle";
 
 /**

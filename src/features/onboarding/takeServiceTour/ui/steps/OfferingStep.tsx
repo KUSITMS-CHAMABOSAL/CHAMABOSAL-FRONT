@@ -1,7 +1,7 @@
-import phoneFrame from "../../assets/mockup_phone_frame.png";
-import statusBar from "../../assets/mockup_status_bar.png";
-import storehouseCard from "../../assets/mockup_storehouse_card.png";
-import storehouseScreen from "../../assets/mockup_storehouse_screen.png";
+import phoneFrame from "../../assets/mockup_phone_frame.webp";
+import statusBar from "../../assets/mockup_status_bar.webp";
+import storehouseCard from "../../assets/mockup_storehouse_card.webp";
+import storehouseScreen from "../../assets/mockup_storehouse_screen.webp";
 import rice from "../../assets/rice.svg";
 import TourTitle from "../TourTitle";
 

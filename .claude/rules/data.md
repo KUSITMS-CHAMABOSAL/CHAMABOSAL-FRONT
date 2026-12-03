@@ -9,11 +9,12 @@ paths:
 
 앱인토스는 SSR이 금지된 CSR 전용이라 데이터 패칭은 전부 클라이언트에서 일어납니다. 위치는 고정입니다.
 
-| 종류                                    | 위치                                   | 예시                                              |
-| --------------------------------------- | -------------------------------------- | ------------------------------------------------- |
-| 조회 요청 함수, Query 키, 조회 훅       | `entities/{object}/api/`               | `roomApi.ts`, `roomQueries.ts`, `useRoomQuery.ts` |
-| mutation 훅, 성공 후 무효화할 쿼리      | `features/{role}/{featureName}/model/` | `useCastVote.ts`                                  |
-| 화면 조합 (조회 훅 호출 후 하위에 넘김) | `widgets`, `pages`                     | 요청 함수나 쿼리를 `pages`에 쓰지 않음            |
+| 종류                                    | 위치                                   | 예시                                               |
+| --------------------------------------- | -------------------------------------- | -------------------------------------------------- |
+| 조회 요청 함수, Query 키, 조회 훅       | `entities/{object}/api/`               | `roomApi.ts`, `roomQueries.ts`, `useTodayQuery.ts` |
+| mutation 요청 함수                      | `features/{role}/{featureName}/api/`   | `castVote/api/voteApi.ts`                          |
+| mutation 훅, 성공 후 무효화할 쿼리      | `features/{role}/{featureName}/model/` | `useCastVote.ts`                                   |
+| 화면 조합 (조회 훅 호출 후 하위에 넘김) | `widgets`, `pages`                     | 요청 함수나 쿼리를 `pages`에 쓰지 않음             |
 
 ## 상태
 

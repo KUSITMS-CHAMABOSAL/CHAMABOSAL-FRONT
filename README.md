@@ -14,7 +14,7 @@ pnpm test:e2e                                 # 전체 실행, --ui를 붙이면
 - `e2e/tests`: 흐름별 테스트(진입, 참여, 방 관리, 인증, 투표, 곳간)
 - `e2e/mocks`: API 목. 요청을 받으면 상태를 바꿔, 다시 받기에서 바뀐 값을 돌려줍니다.
 - `e2e/fixtures.ts`: 모든 테스트에 붙는 검사(목에 없는 요청, 화면에서 잡히지 않은 에러)와 시계 고정
-- PR마다 GitHub Actions(`.github/workflows/e2e.yml`)가 돌리고, 실패하면 리포트와 trace를 7일 보관합니다.
+- 앱 동작에 영향을 주는 파일이 바뀐 PR마다 GitHub Actions(`.github/workflows/e2e.yml`)가 돌립니다. 문서, 에이전트 지침, 이슈·PR 템플릿, 다른 워크플로만 바뀌면 건너뜁니다. 실패하면 리포트와 trace를 7일 보관합니다.
 
 ## AI 에이전트 사용법
 

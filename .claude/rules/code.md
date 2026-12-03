@@ -25,4 +25,4 @@ paths:
 - API 응답과 도메인 타입은 슬라이스의 `model/types.ts`에 둡니다. 여러 슬라이스가 공유하는 범용 타입만 `shared/types`로 올립니다.
 - props 타입은 컴포넌트 파일 상단에 `interface {ComponentName}Props`로 선언합니다.
 - 같은 타입을 레이어마다 중복 정의하지 않고, 상위 레이어가 하위 타입을 import해 확장합니다.
-- 상태가 여러 갈래인 화면은 판별 유니온 + 순수 함수로 만듭니다. 투표 탭의 9가지 화면은 `entities/vote/lib/getVoteView.ts`가 `VoteView`를 반환하고 위젯은 `switch (view.kind)`만 합니다.
+- 상태가 여러 갈래인 화면은 판별 유니온 + 순수 함수로 만듭니다. 투표 탭의 8가지 화면은 `entities/vote/lib/getVoteView.ts`가 `VoteView`를 반환하고 위젯은 `switch (view.kind)`만 합니다.

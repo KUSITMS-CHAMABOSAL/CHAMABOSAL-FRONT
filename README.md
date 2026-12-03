@@ -2,6 +2,20 @@
 
 친구끼리 소비를 참았는지 인증하고 투표하는 앱인토스 WebView 미니앱입니다.
 
+## e2e 테스트
+
+Playwright로 사용자가 누르는 흐름을 돌립니다. 실제 기기나 모바일 브라우저 앱이 아니라, Playwright의 Chromium과 WebKit에 Pixel 5·iPhone 12 기기 프로필(화면 크기, 터치, user agent)을 씌워 흉내 냅니다. API는 목으로, 앱인토스 SDK는 devtools 목으로 대신해서 실서버와 토스 앱 없이 돌아갑니다.
+
+```sh
+pnpm exec playwright install chromium webkit  # 처음 한 번
+pnpm test:e2e                                 # 전체 실행, --ui를 붙이면 화면을 보며 실행
+```
+
+- `e2e/tests`: 흐름별 테스트(진입, 참여, 방 관리, 인증, 투표, 곳간)
+- `e2e/mocks`: API 목. 요청을 받으면 상태를 바꿔, 다시 받기에서 바뀐 값을 돌려줍니다.
+- `e2e/fixtures.ts`: 모든 테스트에 붙는 검사(목에 없는 요청, 화면에서 잡히지 않은 에러)와 시계 고정
+- 앱 동작에 영향을 주는 파일이 바뀐 PR마다 GitHub Actions(`.github/workflows/e2e.yml`)가 돌립니다. 문서, 에이전트 지침, 이슈·PR 템플릿, 다른 워크플로만 바뀌면 건너뜁니다. 실패하면 리포트와 trace를 7일 보관합니다.
+
 ## AI 에이전트 사용법
 
 이 저장소는 Claude Code 기준으로 설정되어 있습니다. 저장소를 받으면 별도 설치 없이 지침과 스킬이 적용됩니다.
@@ -15,7 +29,7 @@
 | 항상                | `CLAUDE.md`                                           | 판단 기준, 패키지 규칙, 완료 확인        |
 | 해당 파일을 다룰 때 | `.claude/rules/*.md`                                  | 코드, UI, 데이터, 라우트, 앱인토스, 문서 |
 | 작업에 맞을 때      | `.claude/skills/*/SKILL.md`                           | 판단 절차와 작업 절차                    |
-| 스킬이 필요로 할 때 | `.claude/skills/find-code-location/references/map.md` | role, 상수, 목표 폴더 구조               |
+| 스킬이 필요로 할 때 | `.claude/skills/find-code-location/references/map.md` | role, 상수, 지금 폴더 구조               |
 
 `.claude/rules`는 각 파일의 `paths`에 맞는 파일을 읽거나 고칠 때 자동으로 붙습니다. 규칙을 외우거나 직접 불러올 필요가 없습니다.
 
@@ -46,7 +60,7 @@
 
 **`find-code-location`**
 
-`shared`, `entities`, `features`, `widgets`, `pages`, `app` 중 어디에 둘지 판별표로 정합니다. role 목록, 비즈니스 상수, 목표 폴더 구조도 제공합니다. 예: "방어권 사용 버튼은 어디에 둬?"
+`shared`, `entities`, `features`, `widgets`, `pages`, `app` 중 어디에 둘지 판별표로 정합니다. role 목록, 비즈니스 상수, 지금 폴더 구조도 제공합니다. 예: "방어권 사용 버튼은 어디에 둬?"
 
 **`figma-to-component`**
 
@@ -65,7 +79,7 @@
 
 **`gen-test`**
 
-- 테스트 도구가 아직 없습니다. 처음 쓰면 도입 절차를 제안하고, 승인 후 `templates/`의 설정으로 설치합니다.
+- 단위 테스트 도구(Vitest)가 아직 없습니다. 처음 쓰면 도입 절차를 제안하고, 승인 후 `templates/`의 설정으로 설치합니다.
 - 순수 함수, 시간 경계, 상수 경계, 훅, 컴포넌트 순으로 우선합니다. 표시만 하는 컴포넌트는 테스트하지 않습니다.
 - TDS는 앱인토스 환경 전용이라 jsdom에서 오버레이가 동작하지 않습니다. 테스트에서는 `tdsStubs`로 대체하고 실제 동작은 브라우저에서 확인합니다.
 

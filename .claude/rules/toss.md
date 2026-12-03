@@ -13,17 +13,17 @@ SDK는 3.x이고 `@apps-in-toss/web-framework`는 `shared/lib/appsInToss/`에서
 
 ## 래퍼
 
-- 사용자 행동에 묶인 SDK 기능은 `features`가 래퍼를 호출합니다(`features/room/shareInvite` → `shareLink()`, `features/settings/notificationSetting` → `requestNotificationAgreement()`).
+- 사용자 행동에 묶인 SDK 기능은 `features`가 래퍼를 호출합니다(`features/room/shareInvite` → `createShareLink()`).
 - 로그인은 서버 스펙(`POST /api/auth/login`)대로 익명 키 인증 코드(`User.createAnonymousKeyAuthCode`)를 씁니다. 토스 로그인(`TossAuth.login`)과 `getAnonymousKey` 값 직접 전송은 쓰지 않습니다. 사용자 행동이 아니라 앱 시작과 첫 API 요청에 묶여 있어 `app/bootstrap/auth.ts`가 래퍼를 호출하고, `features/auth` 슬라이스는 만들지 않습니다.
-- 토스 앱 밖에서 실행될 때의 처리도 래퍼 안에서 끝냅니다.
+- 토스 앱 밖이거나 브릿지 호출이 실패할 때
   - 로컬 개발은 `@apps-in-toss/devtools`가 SDK를 목으로 대체합니다. 래퍼에 목을 따로 쓰지 않습니다.
-  - 지원하지 않는 앱 버전이나 브릿지 호출 실패는 래퍼가 잡아 앱 공통 에러나 fallback 값으로 바꿉니다.
+  - 실패해도 화면 흐름을 막지 않는 기능(기기 저장, 햅틱, 분석 이벤트, 뒤로가기, safe area)은 래퍼가 에러를 잡아 fallback 값으로 바꿉니다.
+  - 결과가 필요한 기능(공유 링크, 클립보드, 사진, 로그인, 외부 링크)은 래퍼가 에러를 그대로 넘기고 호출한 쪽이 처리합니다. 권한 거부는 래퍼의 판별 함수(`isClipboardPermissionError`, `isPhotoPermissionError`)로 구분합니다.
 
 ## API
 
-- SDK 3.x의 도메인 객체 API를 씁니다(`Device.openCamera`, `Share.createLink`, `User.getAnonymousKey`). 개별 함수(`openCamera`, `getTossShareLink`)는 deprecated입니다.
-- 앱 버전이 낮으면 `UNSUPPORTED_APP_VERSION`을 던집니다. `shared/lib/appsInToss/errors.ts`에서 공통 에러로 바꿔 "토스 앱을 업데이트해 주세요" 안내로 연결합니다.
-- SDK를 짧은 시간에 반복 호출하지 않습니다. 톡톡 햅틱은 `shared/lib/appsInToss/haptic.ts`에서 최소 간격을 두고, 서버 시간(`Environment.getServerTime`)은 앱 시작 시 한 번만 받아 시간 차이로 계산합니다.
+- SDK 3.x의 도메인 객체 API를 씁니다(`Device.openCamera`, `Share.createLink`, `User.createAnonymousKeyAuthCode`). 개별 함수(`openCamera`, `getTossShareLink`)는 deprecated입니다.
+- SDK를 짧은 시간에 반복 호출하지 않습니다. 톡톡 햅틱은 `shared/lib/appsInToss/haptic.ts`에서 최소 간격을 둡니다.
 
 ## 딥링크
 
@@ -42,5 +42,4 @@ SDK는 3.x이고 `@apps-in-toss/web-framework`는 `shared/lib/appsInToss/`에서
 ## 기기 저장
 
 - `Storage`는 토스 계정과 동기화되지 않고 기기를 바꾸면 사라집니다. 사라져도 되는 편의 값만 저장합니다.
-- 저장 대상: 마지막으로 본 방 ID(방 목록에 없으면 첫 번째 방으로 대체), 알림 안내 카드 닫음 여부, 온보딩을 본 기록.
-- 알림 동의 여부만 조회하는 API는 없습니다. 동의 결과는 서버에 기록하되, 토스 앱 설정에서 바뀔 수 있으므로 현재 상태로 확정하지 않습니다.
+- 저장 대상: 온보딩을 본 기록(`serviceTourSeen`), 방마다 마지막으로 본 솥(`potSeen:{roomId}`), 방마다 인증 전 안내를 띄운 회차(`certifyReminderRound:{roomId}`).

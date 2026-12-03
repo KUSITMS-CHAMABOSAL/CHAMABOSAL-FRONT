@@ -4,7 +4,7 @@
 
 ## e2e 테스트
 
-Playwright로 사용자가 누르는 흐름을 모바일 Chrome(Pixel 5)과 모바일 Safari(iPhone 12)에서 돌립니다. API는 목으로, 앱인토스 SDK는 devtools 목으로 대신해서 실서버와 토스 앱 없이 돌아갑니다.
+Playwright로 사용자가 누르는 흐름을 돌립니다. 실제 기기나 모바일 브라우저 앱이 아니라, Playwright의 Chromium과 WebKit에 Pixel 5·iPhone 12 기기 프로필(화면 크기, 터치, user agent)을 씌워 흉내 냅니다. API는 목으로, 앱인토스 SDK는 devtools 목으로 대신해서 실서버와 토스 앱 없이 돌아갑니다.
 
 ```sh
 pnpm exec playwright install chromium webkit  # 처음 한 번

@@ -30,6 +30,11 @@ dist-ssr
 
 *.ait
 
+# e2e 테스트 결과물
+test-results
+playwright-report
+blob-report
+
 # AI agent local state (oh-my-claudecode)
 .omc/
 

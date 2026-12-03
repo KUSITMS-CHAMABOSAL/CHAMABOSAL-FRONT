@@ -80,13 +80,16 @@ const HairPlanting = ({ onClose, fadeIn = false }: HairPlantingProps) => {
   const { leaving, leave } = useLeave<"down">();
   const isMounted = useRef(true);
 
-  useEffect(
-    () => () => {
+  // 개발 모드(StrictMode)는 붙였다 떼고 다시 붙여요. 다시 붙을 때 되돌리지 않으면 심은 뒤 확대된 채 멈춰요.
+  useEffect(() => {
+    isMounted.current = true;
+    // 타이머는 같은 배열에 쌓여서, 떠날 때 이 배열에 남은 타이머를 모두 지워요.
+    const pending = timers.current;
+    return () => {
       isMounted.current = false;
-      timers.current.forEach(window.clearTimeout);
-    },
-    [],
-  );
+      pending.forEach(window.clearTimeout);
+    };
+  }, []);
 
   const later = (delay: number, run: () => void) => {
     timers.current.push(window.setTimeout(run, delay));

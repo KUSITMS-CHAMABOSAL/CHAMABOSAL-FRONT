@@ -15,7 +15,7 @@
 | 항상                | `CLAUDE.md`                                           | 판단 기준, 패키지 규칙, 완료 확인        |
 | 해당 파일을 다룰 때 | `.claude/rules/*.md`                                  | 코드, UI, 데이터, 라우트, 앱인토스, 문서 |
 | 작업에 맞을 때      | `.claude/skills/*/SKILL.md`                           | 판단 절차와 작업 절차                    |
-| 스킬이 필요로 할 때 | `.claude/skills/find-code-location/references/map.md` | role, 상수, 목표 폴더 구조               |
+| 스킬이 필요로 할 때 | `.claude/skills/find-code-location/references/map.md` | role, 상수, 지금 폴더 구조               |
 
 `.claude/rules`는 각 파일의 `paths`에 맞는 파일을 읽거나 고칠 때 자동으로 붙습니다. 규칙을 외우거나 직접 불러올 필요가 없습니다.
 
@@ -46,7 +46,7 @@
 
 **`find-code-location`**
 
-`shared`, `entities`, `features`, `widgets`, `pages`, `app` 중 어디에 둘지 판별표로 정합니다. role 목록, 비즈니스 상수, 목표 폴더 구조도 제공합니다. 예: "방어권 사용 버튼은 어디에 둬?"
+`shared`, `entities`, `features`, `widgets`, `pages`, `app` 중 어디에 둘지 판별표로 정합니다. role 목록, 비즈니스 상수, 지금 폴더 구조도 제공합니다. 예: "방어권 사용 버튼은 어디에 둬?"
 
 **`figma-to-component`**
 

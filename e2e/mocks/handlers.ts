@@ -297,7 +297,11 @@ export const handlers: Handlers = {
 
   "POST /api/rooms/:roomId/certifications": ({ state, params, body }) => {
     const roomId = Number(params.roomId);
-    if (!state.today[roomId]) return ROOM_NOT_FOUND;
+    const today = state.today[roomId];
+    if (!today) return ROOM_NOT_FOUND;
+    if (today.members.find(member => member.isMe)?.certification) {
+      return fail(409, "CERT_001", "이미 인증했습니다.");
+    }
     const request = body as CertificationCreateBody;
     const certificationId = state.certification.nextId++;
     const certification = certificationOf({

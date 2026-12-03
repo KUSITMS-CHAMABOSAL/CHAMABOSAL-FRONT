@@ -25,3 +25,7 @@ paths:
 ## 상수
 
 디자인 문구에 나오는 비즈니스 규칙은 반드시 `config/`의 상수로 둡니다. 현재 상수 목록은 `find-code-location` 스킬의 `references/map.md`에 있습니다.
+
+## e2e 목
+
+API 주소, 요청, 응답을 바꾸면 `e2e/mocks`의 핸들러(`handlers.ts`)와 목 데이터(`data.ts`)도 함께 고칩니다. 목에 없는 요청을 보내면 e2e 테스트가 실패합니다.

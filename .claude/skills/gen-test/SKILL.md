@@ -21,7 +21,7 @@ argument-hint: "<대상 파일 경로>"
 | --------------------------- | ----------------------------------------------------------------- |
 | `lib/`의 순수 함수          | 입력과 출력, 경계값. `getVoteView` 같은 판별 유니온은 모든 `kind` |
 | 시간 계산                   | `vi.useFakeTimers`로 자정, 정오, 수정 가능 시간 경계              |
-| `config/` 상수를 쓰는 판단  | 경계값 직전과 직후 (`MIN_VOTERS`, `TAP_GOAL` 등)                  |
+| `config/` 상수를 쓰는 판단  | 경계값 직전과 직후 (`MIN_VOTERS`, `MAX_MEMBERS` 등)               |
 | 조회·mutation 훅            | `renderHook`과 `QueryClientProvider`, 성공과 실패, 무효화할 쿼리  |
 | 사용자 행동이 있는 컴포넌트 | render → `userEvent` → 보이는 결과                                |
 | 앱인토스 래퍼               | 토스 앱 밖, `UNSUPPORTED_APP_VERSION`, 호출 실패 시 fallback      |

@@ -6,6 +6,8 @@ export default defineConfig({
   plugins: [react()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
+    // e2e/의 Playwright 테스트(*.spec.ts)까지 모으지 않게 src의 단위 테스트만 돌려요.
+    include: ["src/**/*.test.{ts,tsx}"],
     environment: "jsdom",
     setupFiles: ["./src/shared/test/setup.ts"],
     css: false,
